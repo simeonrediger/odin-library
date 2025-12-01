@@ -115,6 +115,14 @@ class Display {
     }
 
     #onAddBook(event) {
+        const invalidInputs = this.#validate();
+
+        if (invalidInputs.length > 0) {
+            event.preventDefault();
+            invalidInputs[0].reportValidity();
+            return;
+        }
+
         const formData = new FormData(event.target);
         const book = new Book(
             formData.get('title'),
@@ -125,6 +133,36 @@ class Display {
 
         this.library.addBook(book);
         this.addRow(book);
+    }
+
+    #validate() {
+        const titleInput = this.newBookForm.querySelector('#new-book-title');
+        const authorInput = this.newBookForm.querySelector('#new-book-author');
+        const pageCountInput = this.newBookForm.querySelector(
+            '#new-book-page-count'
+        );
+
+        const inputDescriptions = new Map([
+            [titleInput, "the book's title"],
+            [authorInput, "the name of the book's author"],
+            [pageCountInput, "the book's page count"],
+        ]);
+
+        const inputs = Array.from(inputDescriptions.keys());
+
+        for (const input of inputs) {
+            input.setCustomValidity('');
+
+            const errorMessage = input.validity.valueMissing
+                ? `You must provide ${inputDescriptions.get(input)}.`
+                : ''
+
+            input.setCustomValidity(errorMessage);
+        }
+
+        const invalidInputs = inputs.filter(input => !input.validity.valid);
+
+        return invalidInputs;
     }
 
     #onCancelBookEntry() {
